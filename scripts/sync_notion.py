@@ -2,6 +2,8 @@
 """Sync structured LeetCode Markdown files to a Notion data source."""
 from __future__ import annotations
 import argparse, os, re, sys, time
+from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
 from pathlib import Path
 import requests, yaml
 
@@ -155,6 +157,15 @@ def sync_one(client,dsid,path,dry_run):
         page_id=existing["id"]
         client.request("PATCH",f"/pages/{page_id}",json={"properties":props})
     else:
+        # New problems enter the review queue three days after first sync.
+        # Existing Notion-owned review fields are never overwritten on updates.
+        first_review = (datetime.now(ZoneInfo("Asia/Taipei")).date() + timedelta(days=3)).isoformat()
+        props.update({
+            "Review": {"status": {"name": "Not started"}},
+            "Next Review": {"date": {"start": first_review}},
+            "連續成功次數": {"number": 0},
+            "本次複習結果": {"select": None},
+        })
         created=client.request("POST","/pages",json={
             "parent":{"type":"data_source_id","data_source_id":dsid},"properties":props})
         page_id=created["id"]
