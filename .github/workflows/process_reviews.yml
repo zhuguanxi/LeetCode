@@ -7,9 +7,15 @@ on:
       - "scripts/process_reviews.py"
       - ".github/workflows/process_reviews.yml"
   schedule:
-    # Check hourly; results are processed on the next scheduled run.
-    - cron: "0 * * * *"
+    # 22:00 Taiwan time (UTC+8).
+    - cron: "0 14 * * *"
   workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Preview changes only (uncheck to update Notion)"
+        required: true
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -37,10 +43,11 @@ jobs:
         run: python scripts/process_reviews.py --self-test
 
       - name: Process review results
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         env:
           NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
           NOTION_DATA_SOURCE_ID: ${{ secrets.NOTION_DATA_SOURCE_ID }}
-          DRY_RUN: ${{ github.event_name != 'schedule' }}
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
         run: |
           if [[ "$DRY_RUN" == "true" ]]; then
             python scripts/process_reviews.py --dry-run
