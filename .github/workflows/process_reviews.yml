@@ -7,8 +7,8 @@ on:
       - "scripts/process_reviews.py"
       - ".github/workflows/process_reviews.yml"
   schedule:
-    # 22:00 Asia/Taipei (14:00 UTC) every day
-    - cron: "0 14 * * *"
+    # Check hourly; results are processed on the next scheduled run.
+    - cron: "0 * * * *"
   workflow_dispatch:
 
 permissions:
