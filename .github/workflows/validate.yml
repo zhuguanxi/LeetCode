@@ -1,0 +1,37 @@
+name: Validate LeetCode Markdown
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "*.md"
+      - "scripts/**"
+      - ".github/workflows/validate.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "*.md"
+      - "scripts/**"
+      - ".github/workflows/validate.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install validator dependency
+        run: python -m pip install --upgrade PyYAML
+
+      - name: Validate Markdown files
+        run: python scripts/validate_markdown.py
