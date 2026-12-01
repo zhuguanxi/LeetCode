@@ -1,16 +1,15 @@
 name: Process LeetCode Review Results
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/process_reviews.py"
+      - ".github/workflows/process_reviews.yml"
   schedule:
     # 22:00 Asia/Taipei (14:00 UTC) every day
     - cron: "0 14 * * *"
   workflow_dispatch:
-    inputs:
-      dry_run:
-        description: "Preview review updates without changing Notion"
-        required: true
-        default: true
-        type: boolean
 
 permissions:
   contents: read
@@ -41,7 +40,7 @@ jobs:
         env:
           NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
           NOTION_DATA_SOURCE_ID: ${{ secrets.NOTION_DATA_SOURCE_ID }}
-          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || 'false' }}
+          DRY_RUN: ${{ github.event_name != 'schedule' }}
         run: |
           if [[ "$DRY_RUN" == "true" ]]; then
             python scripts/process_reviews.py --dry-run
