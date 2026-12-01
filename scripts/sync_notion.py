@@ -134,8 +134,8 @@ def properties(meta, filename):
       "Difficulty":{"select":{"name":meta["difficulty"]}},
       "Official Topics":{"multi_select":[{"name":str(x)} for x in meta.get("official_topics",[])]},
       "Personal Tags":{"multi_select":[{"name":str(x)} for x in meta.get("personal_tags",[])]},
-      "LeetCode link":{"rich_text":[{"type":"text","text":{"content":f"https://leetcode.com/problems/{slug}/"}}]},
-      "Solution Link":{"rich_text":[{"type":"text","text":{"content":f"https://github.com/zhuguanxi/LeetCode/blob/main/{filename}"}}]},
+      "LeetCode link":{"url":f"https://leetcode.com/problems/{slug}/"},
+      "GitHub Link":{"url":f"https://github.com/zhuguanxi/LeetCode/blob/main/{filename}"},
     }
 
 def sync_one(client,dsid,path,dry_run):
